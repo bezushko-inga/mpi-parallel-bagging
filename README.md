@@ -4,6 +4,12 @@ Sequential and parallel implementations of the stochastic ensemble method (baggi
 
 Developed as part of the Supercomputers and Parallel Data Processing course at the Faculty of Computational Mathematics and Cybernetics, Lomonosov Moscow State University.
 
+## AlgoWiki Article
+
+As part of this project, I authored an AlgoWiki article describing the stochastic ensemble method (bagging), its mathematical foundations, computational complexity, information graph, and parallelization properties.
+
+Article: [Stochastic Ensemble Method (Bagging)](https://algowiki-project.org/pool/Метод_стохастического_ансамблирования#Схема_реализации_последовательного_алгоритма)
+
 ## Installation and Local Execution
 
 ### Installation
