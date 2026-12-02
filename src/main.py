@@ -6,7 +6,7 @@ import pandas as pd
 from mpi4py import MPI
 from sklearn.tree import DecisionTreeRegressor
 
-from src.dataset import prepare_dataset
+from src.dataset import split_dataset
 from src.metrics import evaluate
 from src.sequential import SequentialBagging
 
