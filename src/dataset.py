@@ -22,6 +22,7 @@ def preprocess_data(df):
         columns=[
             "id",
             "vendor_id",
+            "pickup_datetime",
             "dropoff_datetime",
             "store_and_fwd_flag",
             "trip_duration",
