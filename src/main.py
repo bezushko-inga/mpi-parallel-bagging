@@ -44,7 +44,7 @@ def main():
 
     # загрузка и подготовка данных
     if rank == 0:
-        dataset = prepare_dataset(
+        dataset = split_dataset(
             path=args.data,
             seed=args.seed,
         )
