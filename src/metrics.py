@@ -4,7 +4,7 @@ from sklearn.metrics import (
     mean_squared_log_error,
 )
 
-# подсчет трех метрик для оценки качества результата: mae, mse, rmsle
+# подсчет трех метрик для оценки качества результата: mae, mse, msle
 
 
 def evaluate(y_true, y_pred):
