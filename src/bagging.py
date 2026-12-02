@@ -16,7 +16,7 @@ def train_base_estimator(X, y, estimator, seed):
     model = clone(estimator)
 
     if "random_state" in model.get_params():
-        model.set_params(random_seed=seed)
+        model.set_params(random_state=seed)
 
     model.fit(X_bootstrap, y_bootstrap)
 
