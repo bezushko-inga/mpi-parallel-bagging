@@ -9,6 +9,7 @@ from sklearn.tree import DecisionTreeRegressor
 from src.dataset import split_dataset
 from src.metrics import evaluate
 from src.sequential import SequentialBagging
+from src.mpi import MPIBagging
 
 
 def main():
@@ -38,9 +39,7 @@ def main():
 
         model_class = SequentialBagging
     else:
-        from src.mpi_static import StaticMPIBagging
-
-        model_class = StaticMPIBagging
+        model_class = MPIBagging
 
     # загрузка и подготовка данных
     if rank == 0:
