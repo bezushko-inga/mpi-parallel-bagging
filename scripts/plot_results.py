@@ -13,12 +13,6 @@ COLORS = {
     128: "#D8A4AF",
 }
 
-MARKERS = {
-    32: "o",
-    64: "s",
-    128: "^",
-}
-
 IDEAL_COLOR = "#6B403B"
 
 PROCESSES = [1, 2, 4, 8, 16, 32, 64, 128]
@@ -95,98 +89,100 @@ def calculate_scaling(stats):
     return stats
 
 
-def plot_metric(stats, stage, metric):
-    fig, ax = plt.subplots(figsize=(10, 6))
-
-    column = f"{stage}_{metric}"
-
-    for T in sorted(stats["n_estimators"].unique()):
-        data = stats[stats["n_estimators"] == T].sort_values("n_processes")
-
-        x = data["n_processes"]
-        mean = data[f"{column}_mean"]
-        minimum = data[f"{column}_min"]
-        maximum = data[f"{column}_max"]
-
-        ax.plot(
-            x,
-            mean,
-            color=COLORS[T],
-            marker=MARKERS[T],
-            linewidth=2.5,
-            markersize=6,
-            label=f"{T} дерева" if T == 32 else f"{T} деревьев",
-        )
-
-        ax.fill_between(
-            x,
-            minimum,
-            maximum,
-            color=COLORS[T],
-            alpha=0.2,
-        )
+def plot_metric(stats, metric):
+    fig, axes = plt.subplots(1, 3, figsize=(24, 6))
 
     processes = [p for p in PROCESSES if p <= stats["n_processes"].max()]
 
-    # теоретическое ускорение
-    if metric == "speedup":
-        ax.plot(
-            processes,
-            processes,
-            color=IDEAL_COLOR,
-            linestyle="--",
-            linewidth=1.8,
-            label="Идеальное ускорение",
+    for ax, stage in zip(axes, STAGES):
+        column = f"{stage}_{metric}"
+
+        for T in sorted(stats["n_estimators"].unique()):
+            data = stats[stats["n_estimators"] == T].sort_values("n_processes")
+
+            x = data["n_processes"]
+            mean = data[f"{column}_mean"]
+            minimum = data[f"{column}_min"]
+            maximum = data[f"{column}_max"]
+
+            ax.plot(
+                x,
+                mean,
+                color=COLORS[T],
+                linewidth=2.5,
+                label=f"{T} дерева" if T == 32 else f"{T} деревьев",
+            )
+
+            ax.fill_between(
+                x,
+                minimum,
+                maximum,
+                color=COLORS[T],
+                alpha=0.2,
+            )
+
+        # теоретическое ускорение
+        if metric == "speedup":
+            ax.plot(
+                processes,
+                processes,
+                color=IDEAL_COLOR,
+                linestyle="--",
+                linewidth=1.8,
+                label="Идеальное ускорение",
+            )
+
+        # теоретическая эффективность
+        elif metric == "efficiency":
+            ax.axhline(
+                y=100,
+                color=IDEAL_COLOR,
+                linestyle="--",
+                linewidth=1.8,
+                label="Идеальная эффективность",
+            )
+
+        # оформление графика
+        ax.set_title(
+            STAGES[stage][metric],
+            fontsize=15,
+            pad=15,
         )
 
-    # теоретическая эффективность
-    elif metric == "efficiency":
-        ax.axhline(
-            y=100,
-            color=IDEAL_COLOR,
+        ax.set_xlabel("Количество MPI-процессов", fontsize=12)
+        ax.set_ylabel(Y_LABELS[metric], fontsize=12)
+
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(processes)
+        ax.set_xticklabels(processes)
+
+        if metric == "efficiency":
+            ax.set_ylim(0, 110)
+            ax.set_yticks(range(0, 101, 20))
+        else:
+            ax.set_ylim(bottom=0)
+
+        ax.grid(
+            True,
             linestyle="--",
-            linewidth=1.8,
-            label="Идеальная эффективность",
+            linewidth=0.6,
+            alpha=0.3,
         )
 
-    # оформление графика
-    ax.set_title(
-        STAGES[stage][metric],
-        fontsize=15,
-        pad=15,
-    )
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
 
-    ax.set_xlabel("Количество MPI-процессов", fontsize=12)
-    ax.set_ylabel(Y_LABELS[metric], fontsize=12)
-
-    ax.set_xscale("log", base=2)
-    ax.set_xticks(processes)
-    ax.set_xticklabels(processes)
-
-    ax.set_ylim(bottom=0)
-
-    ax.grid(
-        True,
-        linestyle="--",
-        linewidth=0.6,
-        alpha=0.3,
-    )
-
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-
-    ax.legend(frameon=False, fontsize=11)
+        ax.legend(frameon=False, fontsize=11)
 
     fig.tight_layout()
 
-    # сохранение графика
-    for extension in ["png", "svg"]:
-        fig.savefig(
-            PLOTS_DIR / f"{column}.{extension}",
-            dpi=300,
-            bbox_inches="tight",
-            facecolor="white",
-        )
+    # сохранение графиков
+    fig.savefig(
+        PLOTS_DIR / f"{metric}.png",
+        dpi=300,
+        bbox_inches="tight",
+        facecolor="white",
+    )
 
     plt.close(fig)
 
@@ -204,10 +200,9 @@ def main():
     scaling = calculate_scaling(stats)
     scaling.to_csv(RESULTS_DIR / "scaling.csv", index=False)
 
-    # построение девяти графиков
-    for stage in STAGES:
-        for metric in Y_LABELS:
-            plot_metric(scaling, stage, metric)
+    # построение трёх групп графиков
+    for metric in Y_LABELS:
+        plot_metric(scaling, metric)
 
 
 if __name__ == "__main__":
